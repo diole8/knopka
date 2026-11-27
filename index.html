@@ -3,10 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Переход на сайт</title>
+  <title>Переход к форме заявки</title>
   <!-- Подключаем официальный VK Bridge -->
   <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
   <style>
+    :root {
+      /* === ТОЧНОЕ ПОЛОЖЕНИЕ И МАСШТАБ ЗАДНЕГО ФОНА === */
+      /* Сдвиг по вертикали: положительное значение двигает ВНИЗ (например, 40px), отрицательное — ВВЕРХ */
+      --bg-offset-y: 33px;
+      /* Горизонтальное положение: center, left, right или значение (например, 50% или 20px) */
+      --bg-pos-x: center;
+      /* Масштаб фона: cover (во весь экран без пустот), contain (вместить целиком), или например 100% auto / auto 100% */
+      --bg-size: cover;
+
+      /* === ОСНОВНЫЕ ЦВЕТА И ФОН === */
+      --bg-color: #f2f3f5;
+      --bg-image: url('bg.jpg');
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #000000;
+      --text-muted: #6d7885;
+      --accent: #2688eb;
+      --accent-hover: #1f74cc;
+      --icon-bg: rgba(38, 136, 235, 0.12);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Автоматическая темная тема по системным настройкам */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #141415;
+        --card-bg: rgba(25, 25, 26, 0.92);
+        --text-main: #e1e3e6;
+        --text-muted: #939aa3;
+        --icon-bg: rgba(38, 136, 235, 0.2);
+        --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    /* Тема, пришедшая от клиента ВКонтакте */
+    body.vk-dark {
+      --bg-color: #141415;
+      --card-bg: rgba(25, 25, 26, 0.92);
+      --text-main: #e1e3e6;
+      --text-muted: #939aa3;
+      --icon-bg: rgba(38, 136, 235, 0.2);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    body.vk-light {
+      --bg-color: #f2f3f5;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #000000;
+      --text-muted: #6d7885;
+      --icon-bg: rgba(38, 136, 235, 0.12);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
@@ -14,67 +66,215 @@
       align-items: center;
       justify-content: center;
       min-height: 100vh;
-      background: #f2f3f5;
-      color: #000;
+      background-color: var(--bg-color);
+      color: var(--text-main);
       text-align: center;
       padding: 20px;
       box-sizing: border-box;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
+
+    /* Слой фона без искусственного растяжения высоты блока */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image: var(--bg-image);
+      background-size: var(--bg-size);
+      background-position: var(--bg-pos-x) calc(50% + var(--bg-offset-y));
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+
     .card {
-      background: #fff;
-      padding: 24px;
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 28px 24px;
       border-radius: 16px;
       max-width: 360px;
       width: 100%;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      box-shadow: var(--shadow);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
     }
+
+    .status-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: var(--icon-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(38, 136, 235, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .arrow-icon {
+      display: none;
+      width: 24px;
+      height: 24px;
+    }
+
+    .card.ready .spinner {
+      display: none;
+    }
+
+    .card.ready .arrow-icon {
+      display: block;
+    }
+
     h1 {
       font-size: 18px;
       margin: 0 0 8px;
+      font-weight: 600;
     }
+
     p {
       font-size: 14px;
-      color: #6d7885;
-      margin: 0 0 20px;
+      color: var(--text-muted);
+      margin: 0 0 22px;
+      line-height: 1.45;
     }
+
     .btn {
       display: inline-block;
       width: 100%;
       padding: 12px 16px;
-      background: #2688eb;
+      background: var(--accent);
       color: #fff;
       text-decoration: none;
       border-radius: 10px;
       font-weight: 500;
       font-size: 15px;
       box-sizing: border-box;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Открываем внешний ресурс</h1>
-    <p>Если страница не открылась автоматически, нажмите на кнопку ниже.</p>
-    <a id="ext-link" class="btn" href="https://example.com" target="_blank" rel="noopener noreferrer">
-      Перейти на сайт
+  <div id="card" class="card">
+    <!-- Опционально: замените содержимое .status-badge на <img src="logo.png" alt="Логотип" style="width:32px;height:32px;border-radius:8px;"> -->
+    <div class="status-badge" aria-hidden="true">
+      <div class="spinner"></div>
+      <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"></path>
+        <path d="m12 5 7 7-7 7"></path>
+      </svg>
+    </div>
+
+    <h1 id="title">Открываем форму заявки</h1>
+    <p id="subtitle">Выполняем переход на страницу анкеты. Если этого не произошло, нажмите кнопку ниже.</p>
+
+    <a id="ext-link" class="btn" href="https://b24-spfjox.bitrix24site.ru/crm_form_p7y2x/" target="_top" rel="noopener noreferrer">
+      Перейти к форме
     </a>
   </div>
 
   <script>
-    const TARGET_URL = "https://b24-spfjox.bitrix24site.ru/crm_form_p7y2x/"; // Замените на вашу ссылку
+    const BASE_TARGET_URL = "https://b24-spfjox.bitrix24site.ru/crm_form_p7y2x/";
 
-    // 1. Обязательно сообщаем клиенту ВК, что приложение загрузилось
+    function applyVkScheme(scheme) {
+      document.body.classList.remove("vk-light", "vk-dark");
+      if (scheme === "space_gray" || scheme === "dark" || scheme === "vkcom_dark") {
+        document.body.classList.add("vk-dark");
+      } else if (scheme) {
+        document.body.classList.add("vk-light");
+      }
+    }
+
+    function buildTargetUrl() {
+      const target = new URL(BASE_TARGET_URL);
+      const currentParams = new URLSearchParams(window.location.search);
+
+      // Пробрасываем параметры из URL мини-приложения (UTM, vk_user_id и др.)
+      currentParams.forEach((value, key) => {
+        if (!target.searchParams.has(key)) {
+          target.searchParams.set(key, value);
+        }
+      });
+
+      return target.toString();
+    }
+
+    // Подписка на события VK Bridge (тема и данные пользователя)
+    vkBridge.subscribe((event) => {
+      if (event.detail?.type === "VKWebAppUpdateConfig") {
+        applyVkScheme(event.detail.data?.scheme);
+      }
+      if (event.detail?.type === "VKWebAppGetUserInfoResult" && event.detail.data?.id) {
+        const urlWithUser = new URL(linkEl.href);
+        if (!urlWithUser.searchParams.has("vk_user_id")) {
+          urlWithUser.searchParams.set("vk_user_id", String(event.detail.data.id));
+          linkEl.href = urlWithUser.toString();
+        }
+      }
+    });
+
+    // 1. Инициализация мини-приложения
     vkBridge.send("VKWebAppInit");
 
-    // 2. Устанавливаем ссылку на кнопку
-    const linkEl = document.getElementById("ext-link");
-    linkEl.href = TARGET_URL;
+    // Пытаемся получить текущую тему и ID пользователя ВК для передачи в форму
+    vkBridge.send("VKWebAppGetConfig")
+      .then((data) => {
+        if (data?.scheme) applyVkScheme(data.scheme);
+      })
+      .catch(() => {});
 
-    // 3. Попытка автоматического перехода после инициализации
+    const finalTargetUrl = buildTargetUrl();
+    const linkEl = document.getElementById("ext-link");
+    const cardEl = document.getElementById("card");
+    const titleEl = document.getElementById("title");
+    const subtitleEl = document.getElementById("subtitle");
+
+    linkEl.href = finalTargetUrl;
+
+    vkBridge.send("VKWebAppGetUserInfo")
+      .then((user) => {
+        if (user?.id) {
+          const url = new URL(linkEl.href);
+          if (!url.searchParams.has("vk_user_id")) {
+            url.searchParams.set("vk_user_id", String(user.id));
+            linkEl.href = url.toString();
+          }
+        }
+      })
+      .catch(() => {});
+
+    // 2. Переход без блокировки попапов + переключение индикатора, если пользователь остался на странице
     window.addEventListener("load", () => {
       setTimeout(() => {
-        window.open(TARGET_URL, "_blank", "noopener,noreferrer");
-      }, 300);
+        window.location.href = linkEl.href;
+      }, 350);
+
+      setTimeout(() => {
+        cardEl.classList.add("ready");
+        titleEl.textContent = "Форма готова к открытию";
+        subtitleEl.textContent = "Если переход не произошел автоматически, нажмите кнопку ниже.";
+      }, 1800);
     });
   </script>
 </body>
